@@ -1,5 +1,6 @@
 package com.festa.user.application.handler;
 
+import com.festa.user.application.cache.ProfileCacheService;
 import com.festa.user.domain.event.inbound.AccountDeletedEvent;
 import com.festa.user.domain.port.out.ConsentRepositoryPort;
 import com.festa.user.domain.port.out.InterestRepositoryPort;
@@ -33,6 +34,7 @@ public class AccountDeletedHandler {
     private final MerchantRepositoryPort merchants;
     private final MerchantVerificationEventRepositoryPort auditEvents;
     private final ReportRepositoryPort reports;
+    private final ProfileCacheService cache;
 
     public AccountDeletedHandler(
             InboxSupport inbox,
@@ -42,7 +44,8 @@ public class AccountDeletedHandler {
             ConsentRepositoryPort consents,
             MerchantRepositoryPort merchants,
             MerchantVerificationEventRepositoryPort auditEvents,
-            ReportRepositoryPort reports
+            ReportRepositoryPort reports,
+            ProfileCacheService cache
     ) {
         this.inbox = inbox;
         this.profiles = profiles;
@@ -52,6 +55,7 @@ public class AccountDeletedHandler {
         this.merchants = merchants;
         this.auditEvents = auditEvents;
         this.reports = reports;
+        this.cache = cache;
     }
 
     public void handle(AccountDeletedEvent event) {
@@ -65,6 +69,8 @@ public class AccountDeletedHandler {
             preferences.deleteByAccountId(accountId);
             interests.deleteByAccountId(accountId);
             profiles.deleteByAccountId(accountId);
+            // Ley 1581: la ficha pública y el perfil cacheados no se siguen sirviendo hasta que venza el TTL.
+            cache.evictAllForAccount(accountId);
             log.info("Datos personales eliminados para {}", accountId);
         });
     }
