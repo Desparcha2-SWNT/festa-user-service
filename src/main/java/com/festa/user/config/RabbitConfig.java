@@ -8,6 +8,7 @@ import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,6 +16,11 @@ import org.springframework.context.annotation.Configuration;
  * Topología de festa-infra/contracts/rabbitmq/definitions.json (festa-infra la carga al
  * arrancar RabbitMQ). Se declara con los MISMOS argumentos: si difieren, RabbitMQ rechaza la
  * declaración (PRECONDITION_FAILED) y el servicio no arranca. Sirve sin festa-infra (tests).
+ *
+ * <p>En Compose y en AWS la topología la carga festa-infra (rabbitmq/load-topology.sh) y el usuario de
+ * RabbitMQ de este servicio no tiene permiso de configure: ahí se pone
+ * {@code FESTA_USER_RABBIT_DECLARE_TOPOLOGY=false} y no se declara nada. Por defecto se declara, para
+ * que el servicio funcione solo, sin festa-infra.
  */
 @Configuration
 public class RabbitConfig {
@@ -32,6 +38,7 @@ public class RabbitConfig {
     }
 
     @Bean
+    @ConditionalOnProperty(prefix = "festa.user.rabbit", name = "declare-topology", havingValue = "true", matchIfMissing = true)
     public Declarables messagingTopology(AppProperties props) {
         String inbox = props.rabbit().inboxQueue();
         String retry = props.rabbit().retryQueue();
