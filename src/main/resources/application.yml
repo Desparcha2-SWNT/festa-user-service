@@ -97,3 +97,11 @@ logging:
     com.festa.user: ${LOG_LEVEL:INFO}
     org.springframework.amqp: WARN
     org.hibernate.SQL: WARN
+
+# Swagger y /v3/api-docs apagados por defecto (en Compose y en AWS el servicio es interno, pero no hace falta
+# publicar el inventario de la API). En desarrollo: perfil local o SPRINGDOC_ENABLED=true.
+springdoc:
+  api-docs:
+    enabled: ${SPRINGDOC_ENABLED:false}
+  swagger-ui:
+    enabled: ${SPRINGDOC_ENABLED:false}

@@ -25,7 +25,9 @@ public class PublicMerchantService implements GetPublicMerchantProfileUseCase {
     @Override
     @Transactional(readOnly = true)
     public PublicMerchantView handle(AccountId accountId) {
-        String key = ProfileCacheKeys.publicMerchant(accountId);
+        // La clave lleva la generación de partida: una evicción posterior cambia la generación y deja fuera
+        // este resultado aunque la lectura de la base haya sido anterior al commit.
+        String key = ProfileCacheKeys.publicMerchant(accountId) + "#" + cache.merchantGeneration(accountId);
         PublicMerchantView cached = cache.get(key, PublicMerchantView.class);
         if (cached != null) {
             return cached;

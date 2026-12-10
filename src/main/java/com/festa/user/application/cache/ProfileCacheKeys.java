@@ -28,6 +28,11 @@ public final class ProfileCacheKeys {
         return "user:consents:" + accountId.value();
     }
 
+    /** Generación del perfil público del comercio: cambia en cada evicción (ver ProfileCacheService). */
+    public static String merchantGeneration(AccountId accountId) {
+        return "user:merchant:gen:" + accountId.value();
+    }
+
     public static String publicMerchant(AccountId accountId) {
         return "user:merchant:public:" + accountId.value();
     }
