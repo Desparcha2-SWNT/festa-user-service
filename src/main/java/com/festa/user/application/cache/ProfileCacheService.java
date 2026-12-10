@@ -7,6 +7,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
+import java.util.UUID;
 
 /**
  * Envoltorio delgado sobre CachePort con claves y TTLs fijos.
@@ -16,6 +17,8 @@ import java.time.Duration;
 public class ProfileCacheService {
 
     private static final Duration TTL = Duration.ofSeconds(60);
+    // La generación no caduca con el TTL de datos: si caducara, una lectura podría volver a la clave anterior.
+    private static final Duration GENERATION_TTL = Duration.ofDays(30);
 
     private final CachePort cache;
 
@@ -52,7 +55,16 @@ public class ProfileCacheService {
         }
     }
 
+    /**
+     * Versión del perfil público del comercio. Una lectura guarda su resultado bajo la generación que tenía al
+     * empezar: si hubo una evicción en medio, la generación cambió y ese resultado viejo nunca se vuelve a leer.
+     */
+    public String merchantGeneration(AccountId accountId) {
+        return cache.get(ProfileCacheKeys.merchantGeneration(accountId), String.class).orElse("0");
+    }
+
     private void evictNow(AccountId accountId) {
+        cache.put(ProfileCacheKeys.merchantGeneration(accountId), UUID.randomUUID().toString(), GENERATION_TTL);
         cache.evict(ProfileCacheKeys.profile(accountId));
         cache.evict(ProfileCacheKeys.interests(accountId));
         cache.evict(ProfileCacheKeys.preferences(accountId));

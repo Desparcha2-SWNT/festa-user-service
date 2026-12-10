@@ -1,6 +1,8 @@
 package com.festa.user.application.cache;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -25,6 +27,13 @@ class ProfileCacheServiceTest {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.clearSynchronization();
         }
+    }
+
+    @Test
+    void cada_eviccion_cambia_la_generacion_del_comercio() {
+        // Una lectura que empezó antes de la evicción guardó su resultado bajo la generación vieja y ya no se usa.
+        service.evictAllForAccount(account);
+        verify(cache).put(eq(ProfileCacheKeys.merchantGeneration(account)), anyString(), any(java.time.Duration.class));
     }
 
     @Test
